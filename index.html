@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анкета — Нейросети + Маркетинг</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #a78bfa;
+    --accent2: #7c3aed;
+    --accent-glow: rgba(167,139,250,0.15);
+    --text: #f0eff4;
+    --text2: #9898a8;
+    --text3: #5a5a6e;
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,0.1);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Onest', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 640px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2.5rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(167,139,250,0.4), transparent);
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--text3);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* STEP TRANSITIONS */
+  .step { display: none; animation: fadeUp 0.35s ease both; }
+  .step.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* BLOCK LABEL */
+  .block-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(167,139,250,0.2);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 1rem;
+  }
+
+  /* QUESTION */
+  .question {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .question-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  /* INPUT */
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    font-size: 15px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.12);
+  }
+  textarea { min-height: 110px; }
+
+  /* OPTION CARDS */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--border2); background: #22222a; }
+  .opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+  .opt-check {
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--text3);
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+  }
+  .opt.radio .opt-check { border-radius: 50%; }
+  .opt.selected .opt-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .opt-check svg { display: none; }
+  .opt.selected .opt-check svg { display: block; }
+  .opt-text { font-size: 14px; color: var(--text); line-height: 1.4; }
+
+  .other-field {
+    margin-top: 6px;
+    display: none;
+  }
+  .other-field.show { display: block; }
+  .other-field input { font-size: 13px; padding: 9px 12px; }
+
+  /* OPTIONS GRID */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) { .options-grid { grid-template-columns: 1fr; } }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 10px; margin-top: 2rem; }
+  .btn {
+    flex: 1;
+    padding: 13px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'Onest', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+  }
+  .btn-back {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    flex: 0 0 auto;
+    padding: 13px 18px;
+  }
+  .btn-back:hover { color: var(--text); border-color: var(--border2); background: #22222a; }
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+  }
+  .btn-next:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(124,58,237,0.3); }
+  .btn-next:active { transform: none; }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* WELCOME */
+  .welcome-icon {
+    width: 64px; height: 64px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(167,139,250,0.25);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    margin-bottom: 1.5rem;
+  }
+  .welcome-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+  }
+  .welcome-title span { color: var(--accent); }
+  .welcome-desc { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 1.5rem; }
+  .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2rem; }
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--text2);
+    padding: 5px 12px;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ANALYTICS */
+  .analytics-wrap { }
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-bg);
+    border: 1px solid rgba(52,211,153,0.2);
+    color: var(--green);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 99px;
+    margin-bottom: 1.25rem;
+  }
+  .ai-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .analytics-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.3rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .analytics-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+  .analytics-output {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    min-height: 120px;
+    white-space: pre-wrap;
+  }
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+  .loading-dots span {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  .confetti { font-size: 2rem; margin-bottom: 0.5rem; }
+  .thank-name { color: var(--accent); }
+
+  /* CHECKMARK SVG */
+  .check-svg { width: 12px; height: 12px; }
+
+  .step-counter {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 3px 10px;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+
+    <!-- STEP 0: WELCOME -->
+    <div class="step active" id="step-0">
+      <div style="width:64px;height:64px;background:linear-gradient(135deg,#1a1a2e,#2d1b69);border:1px solid rgba(167,139,250,0.3);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:1.5rem">🤖</div>
+
+      <div class="welcome-title" style="font-size:2rem;margin-bottom:0.75rem">Нейросети<br>+ <span>Маркетинг</span></div>
+
+      <div style="border-left:3px solid var(--accent2);padding-left:1rem;margin-bottom:1.75rem">
+        <div style="font-size:14px;color:var(--text2);line-height:1.6">Эта анкета поможет адаптировать курс именно под нашу аудиторию слушателей.</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.75rem">
+        <div style="display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px">
+          <div style="width:38px;height:38px;background:rgba(124,58,237,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px">⏱</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--text)">5 минут</div>
+            <div style="font-size:12px;color:var(--text3)">Короткая анкета перед стартом курса</div>
+          </div>
+          <div style="font-size:20px;font-weight:700;color:rgba(255,255,255,0.06);font-family:'Unbounded',sans-serif">01</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px">
+          <div style="width:38px;height:38px;background:rgba(124,58,237,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px">🔒</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--text)">Конфиденциально</div>
+            <div style="font-size:12px;color:var(--text3)">Общие результаты будут доступны только преподавателю</div>
+          </div>
+          <div style="font-size:20px;font-weight:700;color:rgba(255,255,255,0.06);font-family:'Unbounded',sans-serif">02</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px">
+          <div style="width:38px;height:38px;background:rgba(124,58,237,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px">📈</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600;color:var(--text)">AI-анализ группы</div>
+            <div style="font-size:12px;color:var(--text3)">Проанализируем уровень подготовки участников и адаптируем программу обучения</div>
+          </div>
+          <div style="font-size:20px;font-weight:700;color:rgba(255,255,255,0.06);font-family:'Unbounded',sans-serif">03</div>
+        </div>
+      </div>
+
+      <button class="btn btn-next" onclick="goNext()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;font-size:15px;border-radius:12px">
+        <span>📋</span> Заполнить анкету <span>→</span>
+      </button>
+
+      <div style="text-align:center;margin-top:1rem;font-size:11px;color:var(--text3);display:flex;align-items:center;justify-content:center;gap:6px">
+        <span>🛡</span> Ваши данные используются только для подготовки программы обучения и не передаются третьим лицам.
+      </div>
+    </div>
+
+    <!-- STEP 1: NAME -->
+    <div class="step" id="step-1">
+      <div class="block-label">👤 Знакомство</div>
+      <div class="question">Как вас зовут?</div>
+      <div class="question-sub">Как к вам обращаться на курсе?</div>
+      <input type="text" id="ans-name" placeholder="Ваше имя..." oninput="validateCurrent()" />
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-1" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: BUSINESS -->
+    <div class="step" id="step-2">
+      <div class="block-label">🏢 Блок 1 · О бизнесе</div>
+      <div class="question">Какой у вас бизнес?</div>
+      <div class="question-sub">Опишите коротко: сфера, что продаёте — продукт или услугу, что именно делаете.</div>
+      <textarea id="ans-business" placeholder="Например: продаю handmade украшения через Instagram, веду фотостудию, занимаюсь SMM для малого бизнеса..." oninput="validateCurrent()"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-2" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: AI TOOLS -->
+    <div class="step" id="step-3">
+      <div class="block-label">🤖 Блок 2 · Опыт с нейросетями</div>
+      <div class="question">Какие нейросети вы пробовали?</div>
+      <div class="question-sub">Можно выбрать несколько</div>
+      <div class="options-grid" id="opts-tools">
+        <div class="opt" data-val="ChatGPT" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">ChatGPT</div></div>
+        <div class="opt" data-val="DeepSeek" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">DeepSeek</div></div>
+        <div class="opt" data-val="Perplexity" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Perplexity</div></div>
+        <div class="opt" data-val="Gemini" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Gemini</div></div>
+        <div class="opt" data-val="Grok" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Grok</div></div>
+        <div class="opt" data-val="Qwen" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Qwen</div></div>
+        <div class="opt" data-val="Claude" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Claude</div></div>
+        <div class="opt" data-val="Алиса (Яндекс)" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Алиса (Яндекс)</div></div>
+        <div class="opt" data-val="GigaChat" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">GigaChat</div></div>
+        <div class="opt" data-val="Midjourney" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Midjourney</div></div>
+        <div class="opt" data-val="Шедеврум" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Шедеврум</div></div>
+        <div class="opt" data-val="Kandinsky" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Kandinsky</div></div>
+        <div class="opt" data-val="Не пробовал(а) ни одну" onclick="toggleMulti(this,'tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Не пробовал(а) ни одну</div></div>
+        <div class="opt" data-val="Другое" onclick="toggleMulti(this,'tools'); toggleOther(this,'other-tools')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Другое...</div></div>
+      </div>
+      <div class="other-field" id="other-tools"><input type="text" placeholder="Введите название..." /></div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-3" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: FREQUENCY -->
+    <div class="step" id="step-4">
+      <div class="block-label">🤖 Блок 2 · Опыт с нейросетями</div>
+      <div class="question">Как часто используете нейросети?</div>
+      <div class="question-sub">Один ответ</div>
+      <div class="options" id="opts-freq">
+        <div class="opt radio" data-val="Каждый день — уже не могу без них" onclick="toggleRadio(this,'freq')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Каждый день — уже не могу без них</div></div>
+        <div class="opt radio" data-val="Несколько раз в неделю" onclick="toggleRadio(this,'freq')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Несколько раз в неделю</div></div>
+        <div class="opt radio" data-val="Несколько раз в месяц" onclick="toggleRadio(this,'freq')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Несколько раз в месяц</div></div>
+        <div class="opt radio" data-val="Очень редко — пробовал(а), но не вошло в привычку" onclick="toggleRadio(this,'freq')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Очень редко — пробовал(а), но не вошло в привычку</div></div>
+        <div class="opt radio" data-val="Вообще не использую" onclick="toggleRadio(this,'freq')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Вообще не использую</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-4" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: TASKS -->
+    <div class="step" id="step-5">
+      <div class="block-label">🤖 Блок 2 · Опыт с нейросетями</div>
+      <div class="question">Для каких задач используете?</div>
+      <div class="question-sub">Можно выбрать несколько</div>
+      <div class="options" id="opts-tasks">
+        <div class="opt" data-val="Написание текстов для соцсетей" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Написание текстов для соцсетей</div></div>
+        <div class="opt" data-val="Ответы клиентам / переписка" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Ответы клиентам / переписка</div></div>
+        <div class="opt" data-val="Генерация картинок" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Генерация картинок</div></div>
+        <div class="opt" data-val="Анализ данных / отчёты / документы" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Анализ данных / отчёты / документы</div></div>
+        <div class="opt" data-val="Поиск информации, самообучение" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Поиск информации, самообучение</div></div>
+        <div class="opt" data-val="Скрипты продаж / переговоры" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Скрипты продаж / переговоры</div></div>
+        <div class="opt" data-val="Описание товаров / услуг" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Описание товаров / услуг</div></div>
+        <div class="opt" data-val="Анализ конкурентов" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Анализ конкурентов</div></div>
+        <div class="opt" data-val="Анализ целевой аудитории" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Анализ целевой аудитории</div></div>
+        <div class="opt" data-val="Упаковка продукта / анализ своего продукта" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Упаковка продукта / анализ своего продукта</div></div>
+        <div class="opt" data-val="Видео / монтаж" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Видео / монтаж</div></div>
+        <div class="opt" data-val="Пока никак не использую" onclick="toggleMulti(this,'tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Пока никак не использую</div></div>
+        <div class="opt" data-val="Другое (задачи)" onclick="toggleMulti(this,'tasks'); toggleOther(this,'other-tasks')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Другое...</div></div>
+      </div>
+      <div class="other-field" id="other-tasks"><input type="text" placeholder="Введите задачу..." /></div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-5" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: PROMPTS -->
+    <div class="step" id="step-6">
+      <div class="block-label">🤖 Блок 2 · Опыт с нейросетями</div>
+      <div class="question">Вы умеете писать промпты?</div>
+      <div class="question-sub">Один ответ</div>
+      <div class="options" id="opts-prompts">
+        <div class="opt radio" data-val="Знаю основные правила, пишу осознанно" onclick="toggleRadio(this,'prompts')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Знаю основные правила, пишу осознанно</div></div>
+        <div class="opt radio" data-val="Что-то слышал(а), но точно не уверен(а)" onclick="toggleRadio(this,'prompts')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Что-то слышал(а), но точно не уверен(а)</div></div>
+        <div class="opt radio" data-val="Пишу как мысль приходит, без правил" onclick="toggleRadio(this,'prompts')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Пишу как мысль приходит, без правил</div></div>
+        <div class="opt radio" data-val="Вообще не понимаю, что такое промпт" onclick="toggleRadio(this,'prompts')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Вообще не понимаю, что такое промпт</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-6" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 7: PAINS -->
+    <div class="step" id="step-7">
+      <div class="block-label">😤 Блок 3 · Боли</div>
+      <div class="question">Что НЕ устраивает в нейросетях?</div>
+      <div class="question-sub">Выберите до 3 самых сильных раздражителей</div>
+      <div class="options" id="opts-pains">
+        <div class="opt" data-val="Тексты шаблонные — вода, штампы, видно что писал ИИ" onclick="toggleMultiMax(this,'pains',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Тексты шаблонные — вода, штампы, видно что писал ИИ</div></div>
+        <div class="opt" data-val="Врёт и выдумывает факты (галлюцинации)" onclick="toggleMultiMax(this,'pains',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Врёт и выдумывает факты (галлюцинации)</div></div>
+        <div class="opt" data-val="Трачу много времени — переделываю запрос по 10 раз" onclick="toggleMultiMax(this,'pains',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Трачу много времени — переделываю запрос по 10 раз</div></div>
+        <div class="opt" data-val="Не помнит контекст — забывает о чём говорили" onclick="toggleMultiMax(this,'pains',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Не помнит контекст — забывает о чём говорили</div></div>
+        <div class="opt" data-val="Дорого — платные подписки не хочу оплачивать" onclick="toggleMultiMax(this,'pains',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Дорого — платные подписки не хочу оплачивать</div></div>
+        <div class="opt" data-val="Другое (боли)" onclick="toggleMultiMax(this,'pains',3); toggleOther(this,'other-pains')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Другое...</div></div>
+      </div>
+      <div class="other-field" id="other-pains"><input type="text" placeholder="Опишите..." /></div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-7" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 8: FAILED -->
+    <div class="step" id="step-8">
+      <div class="block-label">😤 Блок 3 · Боли</div>
+      <div class="question">Был ли опыт, когда нейросеть не справилась и вы её бросили?</div>
+      <div class="question-sub">Один ответ</div>
+      <div class="options" id="opts-failed">
+        <div class="opt radio" data-val="Да, было такое" onclick="toggleRadio(this,'failed')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Да, было такое</div></div>
+        <div class="opt radio" data-val="Нет, всё получалось" onclick="toggleRadio(this,'failed')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Нет, всё получалось</div></div>
+        <div class="opt radio" data-val="Пока серьёзно не пробовал(а)" onclick="toggleRadio(this,'failed')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Пока серьёзно не пробовал(а)</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-8" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 9: LOVES -->
+    <div class="step" id="step-9">
+      <div class="block-label">❤️ Блок 3 · Плюсы</div>
+      <div class="question">А за что любите нейросети?</div>
+      <div class="question-sub">Выберите до 3 главных плюсов</div>
+      <div class="options" id="opts-loves">
+        <div class="opt" data-val="Экономят время — то что делал долго теперь делаю быстро" onclick="toggleMultiMax(this,'loves',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Экономят время — то что делал долго теперь делаю быстро</div></div>
+        <div class="opt" data-val="Помогают придумать идеи и преодолеть «белый лист»" onclick="toggleMultiMax(this,'loves',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Помогают придумать идеи и преодолеть «белый лист»</div></div>
+        <div class="opt" data-val="Могу делать то, что раньше не умел(а) — картинки, тексты, аналитика" onclick="toggleMultiMax(this,'loves',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Могу делать то, что раньше не умел(а) — картинки, тексты, аналитика</div></div>
+        <div class="opt" data-val="Можно «поговорить» о задаче и подумать вместе" onclick="toggleMultiMax(this,'loves',3)"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Можно «поговорить» о задаче и подумать вместе</div></div>
+        <div class="opt" data-val="Другое (любовь)" onclick="toggleMultiMax(this,'loves',3); toggleOther(this,'other-loves')"><div class="opt-check"><svg class="check-svg" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="opt-text">Другое...</div></div>
+      </div>
+      <div class="other-field" id="other-loves"><input type="text" placeholder="Что ещё нравится..." /></div>
+      <div class="btn-row">
+        <button class="btn btn-back" onclick="goBack()">←</button>
+        <button class="btn btn-next" id="next-9" onclick="goNext()" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <!-- STEP 10: FINAL WITH AI PROFILE -->
+    <div class="step" id="step-10">
+      <div class="confetti">✨</div>
+      <div class="ai-badge"><div class="ai-dot"></div>Генерируем твой профиль...</div>
+      <div class="analytics-title">Анкета заполнена!</div>
+      <div class="analytics-sub" id="analytics-name-line">Спасибо за участие!</div>
+      <div class="analytics-output" id="analytics-output" style="min-height:150px">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const TOTAL_STEPS = 10;
+let current = 0;
+const selections = {};
+
+function updateProgress() {
+  const pct = current === 0 ? 0 : Math.round((current / TOTAL_STEPS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = current === 0 ? '' : current + ' / ' + TOTAL_STEPS;
+  document.getElementById('progressWrap').style.opacity = current === 0 ? '0' : '1';
+}
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  current = n;
+  updateProgress();
+  if (n === 10) runAnalytics();
+}
+
+function goNext() {
+  if (current < TOTAL_STEPS) showStep(current + 1);
+}
+function goBack() {
+  if (current > 0) showStep(current - 1);
+}
+
+function validateCurrent() {
+  const map = { 1: 'ans-name', 2: 'ans-business' };
+  if (map[current]) {
+    const val = document.getElementById(map[current]).value.trim();
+    document.getElementById('next-' + current).disabled = val.length < 2;
+  }
+}
+
+function toggleRadio(el, key) {
+  document.querySelectorAll('#opts-' + key + ' .opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selections[key] = el.dataset.val;
+  const btn = document.getElementById('next-' + current);
+  if (btn) btn.disabled = false;
+}
+
+function toggleMulti(el, key) {
+  el.classList.toggle('selected');
+  const vals = [...document.querySelectorAll('#opts-' + key + ' .opt.selected')].map(o => o.dataset.val);
+  selections[key] = vals;
+  const btn = document.getElementById('next-' + current);
+  if (btn) btn.disabled = vals.length === 0;
+}
+
+function toggleMultiMax(el, key, max) {
+  const selected = [...document.querySelectorAll('#opts-' + key + ' .opt.selected')];
+  if (!el.classList.contains('selected') && selected.length >= max) return;
+  el.classList.toggle('selected');
+  const vals = [...document.querySelectorAll('#opts-' + key + ' .opt.selected')].map(o => o.dataset.val);
+  selections[key] = vals;
+  const btn = document.getElementById('next-' + current);
+  if (btn) btn.disabled = vals.length === 0;
+}
+
+function toggleOther(el, fieldId) {
+  const field = document.getElementById(fieldId);
+  if (el.classList.contains('selected')) field.classList.add('show');
+  else field.classList.remove('show');
+}
+
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzGrYfpkER0xYR6lJCzaou3S60yhDDZCftB7QlIgflLF16X501LcJ0cSFrALixgXGrSWA/exec';
+
+async function runAnalytics() {
+  const name = document.getElementById('ans-name').value.trim();
+  const business = document.getElementById('ans-business').value.trim();
+
+  document.getElementById('analytics-name-line').innerHTML =
+    'Привет, <span class="thank-name">' + name + '</span>! Твой личный профиль 👇';
+
+  const otherTools = document.querySelector('#other-tools input')?.value || '';
+  const otherTasks = document.querySelector('#other-tasks input')?.value || '';
+  const otherPains = document.querySelector('#other-pains input')?.value || '';
+  const otherLoves = document.querySelector('#other-loves input')?.value || '';
+
+  const tools = (selections.tools || []).join(', ') + (otherTools ? ', ' + otherTools : '');
+  const tasks = (selections.tasks || []).join(', ') + (otherTasks ? ', ' + otherTasks : '');
+  const pains = (selections.pains || []).join(', ') + (otherPains ? ', ' + otherPains : '');
+  const loves = (selections.loves || []).join(', ') + (otherLoves ? ', ' + otherLoves : '');
+
+  const payload = {
+    name, business, tools,
+    freq: selections.freq || '',
+    tasks, prompts: selections.prompts || '',
+    pains, failed: selections.failed || '',
+    loves
+  };
+
+  try {
+    const res = await fetch(SHEETS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.profile) {
+      document.getElementById('analytics-output').textContent = data.profile;
+      document.querySelector('.ai-badge').innerHTML = '<div class="ai-dot"></div>Профиль готов ✨';
+    } else {
+      document.getElementById('analytics-output').textContent = '✅ Ответы сохранены!\n\nДо встречи на курсе! 🚀';
+    }
+  } catch (e) {
+    document.getElementById('analytics-output').textContent = '✅ Анкета заполнена! До встречи на курсе! 🚀';
+  }
+}
+
+updateProgress();
+</script>
+</body>
+</html>
