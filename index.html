@@ -667,20 +667,18 @@ async function runAnalytics() {
   };
 
   try {
-    const res = await fetch(SHEETS_URL, {
+    await fetch(SHEETS_URL, {
       method: 'POST',
+      mode: 'no-cors',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    const data = await res.json();
-    if (data.profile) {
-      document.getElementById('analytics-output').textContent = data.profile;
-      document.querySelector('.ai-badge').innerHTML = '<div class="ai-dot"></div>Профиль готов ✨';
-    } else {
-      document.getElementById('analytics-output').textContent = '✅ Ответы сохранены!\n\nДо встречи на курсе! 🚀';
-    }
+    document.getElementById('analytics-output').textContent =
+      '✅ Ваши ответы сохранены!\n\nДо встречи на курсе! 🚀';
+    document.querySelector('.ai-badge').innerHTML = '<div class="ai-dot"></div>Готово ✨';
   } catch (e) {
-    document.getElementById('analytics-output').textContent = '✅ Анкета заполнена! До встречи на курсе! 🚀';
+    document.getElementById('analytics-output').textContent =
+      '✅ Анкета заполнена! До встречи на курсе! 🚀';
   }
 }
 
